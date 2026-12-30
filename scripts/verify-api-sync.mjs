@@ -1,96 +1,97 @@
-import { FINANCIAL_SOURCES } from '../server/financial-proxy-core.mjs';
+import { API_PROVIDER_COUNT, buildApiProbes } from './api-sync-catalog.mjs';
 
+const MODES = { quick: { rounds: 1, concurrency: 4, pauseMs: 250 }, full: { rounds: 3, concurrency: 4, pauseMs: 500 }, stress: { rounds: 10, concurrency: 4, pauseMs: 1_000 } };
 const args = process.argv.slice(2);
 const modeIndex = args.indexOf('--mode');
 const mode = modeIndex >= 0 ? args[modeIndex + 1] : 'quick';
-const modeRounds = { quick: 1, full: 3, stress: 10 };
-if (!Object.hasOwn(modeRounds, mode)) {
-  throw new Error(`Mode tidak dikenal: ${mode}. Gunakan quick, full, atau stress.`);
+if (!Object.hasOwn(MODES, mode)) {
+  console.error(`Mode tidak dikenal: ${mode}. Gunakan quick, full, atau stress.`);
+  process.exit(2);
 }
 
-const rounds = modeRounds[mode];
 const baseArg = args.find((value) => value.startsWith('--base='));
-const base = (baseArg?.slice('--base='.length) || process.env.API_SYNC_BASE_URL || 'https://ternia-market-terminal-max.vercel.app').replace(/\/$/, '');
-const timeoutMs = Number(process.env.API_SYNC_TIMEOUT_MS || 15000);
+const base = (baseArg?.slice('--base='.length) || process.env.API_SYNC_BASE_URL || 'https://ternia-market-terminal-max.vercel.app').replace(/\/+$/, '');
+const timeoutMs = Number(process.env.API_SYNC_TIMEOUT_MS || 15_000);
+if (!Number.isFinite(timeoutMs) || timeoutMs < 100 || timeoutMs > 120_000) {
+  console.error('API_SYNC_TIMEOUT_MS harus berupa angka antara 100 dan 120000.');
+  process.exit(2);
+}
 
-const financialProbes = {
-  okx: '/api/financial/okx/api/v5/market/time',
-  bybit: '/api/financial/bybit/v5/market/time',
-  coinbase: '/api/financial/coinbase/time',
-  kraken: '/api/financial/kraken/0/public/Time',
-  gate: '/api/financial/gate/api/v4/spot/time',
-  bitfinex: '/api/financial/bitfinex/v2/platform/status',
-  bitget: '/api/financial/bitget/api/v2/public/time',
-  kucoin: '/api/financial/kucoin/api/v1/timestamp',
-  mexc: '/api/financial/mexc/api/v3/time',
-  poloniex: '/api/financial/poloniex/public',
-  cryptocom: '/api/financial/cryptocom/exchange/v1/public/get-ticker',
-  biquote: '/api/financial/biquote/api/quote?symbol=XAUUSD',
-  yahoo: '/api/financial/yahoo/v8/finance/chart/BTC-USD?interval=1d&range=1d',
-  geckoterminal: '/api/financial/geckoterminal/api/v2/ping',
-  dexpaprika: '/api/financial/dexpaprika/coins',
-  coinpaprika: '/api/financial/coinpaprika/v1/time',
-  coingecko: '/api/financial/coingecko/api/v3/ping',
-  frankfurter: '/api/financial/frankfurter/v1/latest',
-  bankofcanada: '/api/financial/bankofcanada/valet/observations/FXUSDCAD/json',
-  worldbank: '/api/financial/worldbank/v2/country/us/indicator/SP.POP.TOTL?format=json',
-  fawaz: '/api/financial/fawaz/npm/@fawazahmed0/currency-api@latest/v1/currencies.json',
-};
+const probes = buildApiProbes();
+const { rounds, concurrency, pauseMs } = MODES[mode];
 
-const missingProviders = Object.keys(FINANCIAL_SOURCES).filter((provider) => !financialProbes[provider]);
-if (missingProviders.length) throw new Error(`Probe belum didefinisikan: ${missingProviders.join(', ')}`);
-
-const probes = [
-  ...Object.entries(financialProbes).map(([provider, path]) => ({ provider, path })),
-  { provider: 'binance-spot', path: '/api/market/spot/api/v3/time' },
-  { provider: 'binance-futures', path: '/api/market/futures/fapi/v1/time' },
-];
-
-function statusClass(status) {
-  if (status === 200) return 'healthy';
-  if (status === 403) return 'region-blocked';
-  if (status === 451) return 'region-blocked';
+function classify(status, empty) {
+  if (status === 0) return 'network-error';
+  if (status === 200) return empty ? 'empty-data' : 'healthy';
+  if (status === 403 || status === 451) return 'region-blocked';
   if (status === 429) return 'rate-limited';
+  if (status === 502 || status === 504) return 'proxy-unreachable';
+  if (status >= 500) return 'upstream-error';
   if (status === 404) return 'endpoint-not-found';
-  if (status >= 500) return 'provider-outage';
-  if (status === 502) return 'proxy-unreachable';
+  if (status >= 400) return 'request-rejected';
   return `http-${status}`;
 }
 
-async function probe(probeSpec, round) {
+function recommendation(state) {
+  return {
+    'network-error': 'Periksa DNS, egress jaringan, dan ketersediaan origin; hasil ini belum menguji kondisi provider.',
+    timeout: 'Periksa latensi origin/provider, timeout proxy, dan beban fungsi serverless.',
+    'region-blocked': 'Periksa pembatasan geografis dan region deployment; jangan tandai sebagai sukses.',
+    'rate-limited': 'Periksa kuota provider, Retry-After, cache, dan batas paralel.',
+    'proxy-unreachable': 'Periksa log proxy, konektivitas upstream, timeout, dan status provider.',
+    'upstream-error': 'Periksa status API provider dan payload/parameter endpoint yang diproksikan.',
+    'endpoint-not-found': 'Validasi ulang path publik provider dan prefix base URL di katalog.',
+    'request-rejected': 'Validasi metode, parameter, versi API, dan format query untuk endpoint.',
+    'empty-data': 'Periksa parameter, parser payload, serta apakah provider sedang mengembalikan data kosong.',
+  }[state];
+}
+
+function isEmptyData(text) {
+  if (text.length > 64 * 1024) return false;
+  try {
+    const data = JSON.parse(text);
+    if (Array.isArray(data)) return data.length === 0;
+    return Boolean(data && typeof data === 'object' && Array.isArray(data.data) && data.data.length === 0);
+  } catch {
+    return text.trim().length === 0;
+  }
+}
+
+async function probe(spec, round) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const started = performance.now();
   try {
-    const response = await fetch(`${base}${probeSpec.path}`, {
-      headers: { 'User-Agent': `Ternia-API-Stress/${mode}` },
+    const response = await fetch(`${base}${spec.path}`, {
+      headers: { Accept: 'application/json, text/plain;q=0.9, */*;q=0.5', 'User-Agent': `Ternia-API-Sync/${mode}` },
       signal: controller.signal,
       redirect: 'error',
     });
-    const elapsedMs = Math.round(performance.now() - started);
     const text = await response.text();
-    let data;
-    try { data = JSON.parse(text); } catch { data = null; }
+    const empty = response.status === 200 && isEmptyData(text);
     return {
-      provider: probeSpec.provider,
+      provider: spec.provider,
+      route: spec.route,
       round,
       status: response.status,
-      state: statusClass(response.status),
-      elapsedMs,
-      cache: response.headers.get('x-data-cache') || null,
+      state: classify(response.status, empty),
+      elapsedMs: Math.round(performance.now() - started),
+      cache: response.headers.get('x-data-cache') || 'unreported',
+      retryAfter: response.headers.get('retry-after'),
       responseBytes: Buffer.byteLength(text),
-      empty: Array.isArray(data) ? data.length === 0 : Boolean(data && Array.isArray(data.data) && data.data.length === 0),
     };
   } catch (error) {
     return {
-      provider: probeSpec.provider,
+      provider: spec.provider,
+      route: spec.route,
       round,
       status: 0,
       state: error?.name === 'AbortError' ? 'timeout' : 'network-error',
+      errorCode: error?.cause?.code || undefined,
       elapsedMs: Math.round(performance.now() - started),
-      cache: null,
+      cache: 'unreported',
+      retryAfter: null,
       responseBytes: 0,
-      empty: false,
     };
   } finally {
     clearTimeout(timeout);
@@ -98,45 +99,69 @@ async function probe(probeSpec, round) {
 }
 
 const results = [];
-const concurrency = mode === 'stress' ? 8 : 4;
 for (let round = 1; round <= rounds; round++) {
   for (let offset = 0; offset < probes.length; offset += concurrency) {
-    const batch = probes.slice(offset, offset + concurrency);
-    results.push(...await Promise.all(batch.map((probeSpec) => probe(probeSpec, round))));
+    results.push(...await Promise.all(
+      probes.slice(offset, offset + concurrency).map((spec) => probe(spec, round)),
+    ));
   }
-  if (round < rounds) await new Promise((resolve) => setTimeout(resolve, mode === 'stress' ? 500 : 250));
+  if (round < rounds) await new Promise((resolve) => setTimeout(resolve, pauseMs));
 }
 
-const summary = new Map();
-for (const result of results) {
-  if (!summary.has(result.provider)) summary.set(result.provider, []);
-  summary.get(result.provider).push(result);
-}
+const grouped = results.reduce(
+  (groups, result) => groups.set(result.provider, [...(groups.get(result.provider) || []), result]),
+  new Map(),
+);
+const healthyProviders = [...grouped].filter(([, checks]) => checks.every((check) => check.state === 'healthy')).length;
+const failedChecks = results.filter((result) => result.state !== 'healthy');
+const failuresByState = new Map();
+for (const result of failedChecks) failuresByState.set(result.state, (failuresByState.get(result.state) || 0) + 1);
+const recommendations = [...failuresByState].map(([state, count]) => ({ state, count, action: recommendation(state) }));
+const sortedTimes = results.map((result) => result.elapsedMs).sort((a, b) => a - b);
+const p95Ms = sortedTimes.length ? sortedTimes[Math.ceil(sortedTimes.length * 0.95) - 1] : 0;
+const routeGroups = results.reduce((groups, result) => {
+  const key = `${result.provider}:${result.route}`;
+  groups.set(key, [...(groups.get(key) || []), result]);
+  return groups;
+}, new Map());
+const routeResults = [...routeGroups.values()].map((checks) => ({
+  provider: checks[0].provider,
+  route: checks[0].route,
+  healthyChecks: checks.filter((check) => check.state === 'healthy').length,
+  totalChecks: checks.length,
+  states: checks.reduce((counts, check) => counts.set(check.state, (counts.get(check.state) || 0) + 1), new Map()),
+  cache: checks.reduce((counts, check) => counts.set(check.cache, (counts.get(check.cache) || 0) + 1), new Map()),
+  averageLatencyMs: Math.round(checks.reduce((sum, check) => sum + check.elapsedMs, 0) / checks.length),
+}));
+const compactRoutes = routeResults.map((route) => ({
+  ...route,
+  states: Object.fromEntries(route.states),
+  cache: Object.fromEntries(route.cache),
+}));
 
-console.log(`API sync verification: ${mode} mode, ${rounds} round(s), ${probes.length} providers`);
+console.log(`Sinkronisasi API: mode=${mode}, putaran=${rounds}, provider=${grouped.size}/${API_PROVIDER_COUNT}, route=${probes.length}, request=${results.length}`);
 console.log(`Origin: ${base}`);
-for (const [provider, providerResults] of summary) {
-  const healthy = providerResults.filter((result) => result.status === 200).length;
-  const states = [...new Set(providerResults.map((result) => result.state))].join(',');
-  const avgMs = Math.round(providerResults.reduce((sum, result) => sum + result.elapsedMs, 0) / providerResults.length);
-  console.log(`${provider.padEnd(18)} ${healthy}/${providerResults.length} healthy | ${states} | avg ${avgMs}ms`);
+for (const [provider, checks] of grouped) {
+  const healthy = checks.filter((check) => check.state === 'healthy').length;
+  const states = [...new Set(checks.map((check) => check.state))].join(',');
+  const average = Math.round(checks.reduce((sum, check) => sum + check.elapsedMs, 0) / checks.length);
+  console.log(`${provider.padEnd(16)} ${healthy}/${checks.length} sehat | ${states} | rata-rata ${average}ms`);
 }
 
-const covered = summary.size;
-const failedLiveChecks = results.filter((result) => result.status !== 200);
 const report = {
   mode,
   origin: base,
   rounds,
-  catalogProviders: covered,
-  expectedProviders: probes.length,
-  coveragePercent: probes.length ? Math.round(covered / probes.length * 100) : 0,
-  healthyChecks: results.length - failedLiveChecks.length,
-  totalChecks: results.length,
-  failedLiveChecks: failedLiveChecks.length,
-  results,
+  providerCoverage: `${grouped.size}/${API_PROVIDER_COUNT}`,
+  providerCoveragePercent: Math.round(grouped.size / API_PROVIDER_COUNT * 100),
+  healthyProviders: `${healthyProviders}/${API_PROVIDER_COUNT}`,
+  routeCoverage: `${new Set(probes.map((probeSpec) => probeSpec.route + ':' + probeSpec.provider)).size}/${probes.length}`,
+  checks: results.length,
+  healthyChecks: results.length - failedChecks.length,
+  failedChecks: failedChecks.length,
+  latencyMs: { p95: p95Ms },
+  recommendations,
+  routeResults: compactRoutes,
 };
 console.log(JSON.stringify(report, null, 2));
-
-if (covered !== probes.length) process.exitCode = 2;
-if (failedLiveChecks.length === results.length) process.exitCode = 1;
+if (grouped.size !== API_PROVIDER_COUNT || failedChecks.length > 0) process.exitCode = 1;

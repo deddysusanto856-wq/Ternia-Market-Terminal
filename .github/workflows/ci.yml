@@ -9,9 +9,11 @@ on:
 permissions:
   contents: write
 
+# Queue main-branch validations instead of cancelling a valid build every time
+# another small commit lands. GitHub supports queue: max for ordered execution.
 concurrency:
-  group: ternia-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ternia-ci-${{ github.workflow }}-${{ github.ref }}
+  queue: max
 
 jobs:
   quality:
@@ -24,7 +26,7 @@ jobs:
         with:
           persist-credentials: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
-      - name: Expand source archive only during one-time migration
+      - name: Expand source archive during repository migration
         shell: bash
         run: |
           set -euo pipefail
@@ -45,19 +47,19 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84bd3f7d6820020 # v4.4.0
         with:
-          node-version: 22.14.0
+          node-version: 22
           cache: npm
 
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Run project quality gates
+      - name: Run project tests
         run: npm test
 
       - name: Build production assets
         run: npm run build
 
-      - name: Verify PWA build artifacts
+      - name: Verify PWA artifacts
         shell: bash
         run: |
           set -euo pipefail
@@ -74,6 +76,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "chore: move complete Ternia source into repository root"
+            git commit -m "chore: migrate complete Ternia source to repository root [skip ci]"
             git push origin HEAD:main
           fi

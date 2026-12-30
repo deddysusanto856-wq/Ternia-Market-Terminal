@@ -13,7 +13,7 @@ Trading and market-analysis terminal built with Vite. The `main` branch is the c
 
 The CI workflow installs the exact dependency tree with `npm ci`, runs `npm test`, builds with `npm run build`, and verifies the PWA output files. The one-time archive expansion step exists only to migrate the current repository layout; it removes the archive after validating the expanded source and commits the migration to `main`.
 
-The API verification utility is `scripts/verify-api-sync.mjs`. Run it against the production origin with `npm run test:api-sync:quick`; use `--mode full` or `--mode stress` for repeated provider checks. HTTP 403/451 region restrictions, rate limits, and provider outages must remain visible as distinct states; they must never be reported as successful synchronization.
+The API verification utility is `scripts/verify-api-sync.mjs`. Its catalog covers all 21 financial proxy providers plus Binance (spot and futures), for 22 providers and 23 routes. Run offline catalog/route checks with `npm run test:api-sync:unit`, one live round with `npm run test:api-sync:quick`, or repeated checks with `npm run test:api-sync:full` and `npm run test:api-sync:stress` (10 rounds, 4 concurrent requests). Set `API_SYNC_BASE_URL` to select an origin and `API_SYNC_TIMEOUT_MS` to configure the per-request timeout. Stress mode repeats through the production proxy and reports cache hits; it does not claim that every repeated request reached an upstream provider. HTTP 403/451 region restrictions, rate limits, DNS/network failures, and provider outages remain distinct states with recommended follow-up actions.
 
 ## Production
 

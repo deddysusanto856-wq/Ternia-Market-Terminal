@@ -24,6 +24,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Prepare source archive if needed
+        run: |
+          if [ ! -f package.json ]; then
+            unzip -oq Ternia-Market-Terminal-clean.zip -d .
+            node prepare-vercel.mjs
+          fi
+
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:

@@ -9,11 +9,7 @@ on:
 permissions:
   contents: write
 
-# Queue main-branch validations instead of cancelling a valid build every time
-# another small commit lands. GitHub supports queue: max for ordered execution.
-concurrency:
-  group: ternia-ci-${{ github.workflow }}-${{ github.ref }}
-  queue: max
+# Avoid concurrency-group serialization; let GitHub schedule each validation job independently.
 
 jobs:
   quality:

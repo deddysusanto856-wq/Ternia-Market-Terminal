@@ -95,7 +95,7 @@ await write('scripts/verify-proxy-security.mjs', securityTest);
 let readme = await read('README.md');
 if (!readme.includes('## Repository and CI/CD')) {
   readme = readme.replace(
-    '## Deploy to Vercel',
+    '## Deploy',
     '## Repository and CI/CD\n\nThe main branch is the production source of truth. Pull requests and non-production branches are validated by GitHub Actions and receive Vercel Preview Deployments through the existing Git integration. A successful push to main triggers the linked Vercel production deployment. Do not commit .env.local, Vercel credentials, or generated dist/ output.\n\nQuality gates run npm test (TypeScript, proxy security assertions, and asset/provider/timeframe routing checks) followed by npm run build.\n\n## Deploy to Vercel',
   );
 }

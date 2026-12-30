@@ -42,6 +42,18 @@ apiSync = apiSync.replace(
 await write(apiSyncPath, apiSync);
 await write('.nvmrc', '22\n');
 
+const overlaysPath = 'src/vela/terniaOverlays.ts';
+let overlaysSource = await read(overlaysPath);
+const legacyTradeConnector = "        type: 'line',\n        points,\n        color,\n        lineWidth: 1.25,\n        lineStyle: 'solid',\n        overlay: true,\n      } as SeriesSpec);";
+const modernTradeConnector = "        title: `cconn-${trade.id}`,\n        kind: 'line',\n        points,\n        style: { color, width: 1.25, lineStyle: 'solid' },\n        overlay: true,\n      });";
+if (overlaysSource.includes(legacyTradeConnector)) {
+  overlaysSource = overlaysSource.replace(legacyTradeConnector, modernTradeConnector);
+  await write(overlaysPath, overlaysSource);
+} else if (!overlaysSource.includes("style: { color, width: 1.25, lineStyle: 'solid' }")) {
+  throw new Error('Unexpected Vela trade connector series shape');
+}
+
+
 const securityTest = `import assert from 'node:assert/strict';
 import { resolveBinanceProxyRequest } from '../server/binance-proxy-core.mjs';
 import { resolveFinancialProxyRequest } from '../server/financial-proxy-core.mjs';

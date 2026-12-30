@@ -13,6 +13,8 @@ Trading and market-analysis terminal built with Vite. The `main` branch is the c
 
 The CI workflow installs the exact dependency tree with `npm ci`, runs `npm test`, builds with `npm run build`, and verifies the PWA output files. The one-time archive expansion step exists only to migrate the current repository layout; it removes the archive after validating the expanded source and commits the migration to `main`.
 
+The API verification utility is `scripts/verify-api-sync.mjs`. Run it against the production origin with `npm run test:api-sync:quick`; use `--mode full` or `--mode stress` for repeated provider checks. HTTP 403/451 region restrictions, rate limits, and provider outages must remain visible as distinct states; they must never be reported as successful synchronization.
+
 ## Production
 
 Production site: https://ternia-market-terminal-max.vercel.app

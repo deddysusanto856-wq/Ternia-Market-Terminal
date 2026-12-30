@@ -1,4 +1,4 @@
-name: CI
+name: Ternia CI
 
 on:
   push:
@@ -11,59 +11,69 @@ permissions:
 
 concurrency:
   group: ternia-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   quality:
-    name: Expand source, quality gates & production build
+    name: Source integrity, tests and production build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          persist-credentials: true
+          persist-credentials: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
-      - name: Expand complete application source
+      - name: Expand source archive only during one-time migration
+        shell: bash
         run: |
+          set -euo pipefail
           if [ ! -f package.json ]; then
+            test -s Ternia-Market-Terminal-clean.zip
             unzip -oq Ternia-Market-Terminal-clean.zip -d .
             node prepare-vercel.mjs
           fi
-          test -f package.json
-          test -f package-lock.json
-          test -f src/App.tsx
-          test -f api/market/[...path].js
+          test -s package.json
+          test -s package-lock.json
+          test -s src/App.tsx
+          test -s api/market/'[...path].js'
+          test -s api/financial/'[...path].js'
+          test -s server/binance-proxy-core.mjs
+          test -s server/financial-proxy-core.mjs
           rm -f Ternia-Market-Terminal-clean.zip
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84bd3f7d6820020 # v4.4.0
         with:
           node-version: 22.14.0
           cache: npm
 
-      - name: Install dependencies
+      - name: Install locked dependencies
         run: npm ci
 
-      - name: Run deterministic checks
+      - name: Run project quality gates
         run: npm test
 
       - name: Build production assets
         run: npm run build
 
-      - name: Verify deploy output
+      - name: Verify PWA build artifacts
+        shell: bash
         run: |
+          set -euo pipefail
           test -s dist/index.html
           test -s dist/sw.js
           test -s dist/manifest.webmanifest
 
-      - name: Commit expanded source to production branch
+      - name: Commit one-time source migration to main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "Commit complete Ternia application source"
+            git commit -m "chore: move complete Ternia source into repository root"
             git push origin HEAD:main
           fi

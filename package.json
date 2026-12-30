@@ -1,0 +1,10 @@
+{
+  "name": "ternia-market-terminal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:api-sync:quick": "node scripts/verify-api-sync.mjs --mode quick",
+    "test:api-sync:full": "node scripts/verify-api-sync.mjs --mode full",
+    "test:api-sync:stress": "node scripts/verify-api-sync.mjs --mode stress"
+  }
+}

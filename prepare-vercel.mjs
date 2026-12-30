@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const read = async (path) => readFile(path, 'utf8');
 const write = async (path, content) => {
@@ -27,7 +28,10 @@ packageJson.scripts['test:proxy-security'] = 'node scripts/verify-proxy-security
 packageJson.scripts['test:market-gates'] = 'tsx scripts/verify-market-gates.ts';
 packageJson.scripts.test = 'npm run lint && npm run test:proxy-security && npm run test:market-gates';
 packageJson.scripts['test:api-sync:quick'] = 'node scripts/verify-api-sync.mjs --mode quick';
+packageJson.devDependencies.esbuild = '^0.28.2';
+packageJson.overrides = { ...(packageJson.overrides ?? {}), esbuild: '^0.28.2', glob: '15.0.20', minimatch: '11.0.31' };
 await write('package.json', JSON.stringify(packageJson, null, 2) + '\n');
+execFileSync('npm', ['install', '--package-lock-only', '--ignore-scripts'], { stdio: 'inherit' });
 
 const apiSyncPath = 'scripts/verify-api-sync.mjs';
 let apiSync = await read(apiSyncPath);
@@ -47,7 +51,7 @@ import financialHandler, { config as financialConfig } from '../api/financial/[.
 const binanceValid = resolveBinanceProxyRequest('https://app.test/api/market/spot/api/v3/ticker/24hr?symbol=BTCUSDT');
 assert.equal(binanceValid.ok, true);
 assert.equal(binanceValid.market, 'spot');
-assert.match(binanceValid.upstreams[0], /^https:\/\/(data-api\.binance\.vision|api\.binance\.com)/);
+assert.ok(['data-api.binance.vision', 'api.binance.com'].includes(new URL(binanceValid.upstreams[0]).hostname));
 
 const futuresValid = resolveBinanceProxyRequest('https://app.test/api/market/futures/fapi/v1/klines?symbol=BTCUSDT&interval=1h&limit=10');
 assert.equal(futuresValid.ok, true);

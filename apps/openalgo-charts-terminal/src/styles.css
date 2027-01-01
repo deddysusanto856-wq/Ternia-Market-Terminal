@@ -166,13 +166,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .chart-title h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.035em; }
 .live-label { display: inline-flex; align-items: center; gap: 6px; color: var(--positive); font-size: 8px; font-weight: 900; letter-spacing: .12em; }
 .live-label i { width: 5px; height: 5px; display: block; border-radius: 50%; background: var(--positive); box-shadow: 0 0 10px var(--positive); }
-.workspace-actions { flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
-.layout-chip {
-  min-height: 31px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--panel); color: var(--muted); font-size: 9px; font-weight: 800; cursor: pointer;
-}
-.layout-chip:hover, .layout-chip.is-active { border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--panel)); }
-.toolbar-divider { height: 20px; width: 1px; margin: 0 7px; background: var(--line-strong); }
 .engine-label { color: var(--subtle); font-size: 8px; font-weight: 850; letter-spacing: .1em; white-space: nowrap; }
 .engine-label b { color: var(--accent); }
 .chart-stage { min-width: 0; min-height: 0; flex: 1; position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--panel-solid); box-shadow: var(--shadow); }
@@ -204,7 +197,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 @media (max-width: 980px) {
   .watchlist-panel { width: 215px; flex-basis: 215px; }
   .chart-area { padding: 0 12px; }
-  .engine-label, .toolbar-divider { display: none; }
+  .engine-label { display: none; }
   .status-right { gap: 8px; }
 }
 @media (max-width: 720px) {
@@ -236,8 +229,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   .chart-toolbar { min-height: 64px; align-items: center; }
   .chart-title h1 { font-size: 15px; }
   .chart-title .eyebrow { font-size: 8px; }
-  .workspace-actions { gap: 4px; }
-  .layout-chip { min-height: 31px; padding: 0 8px; font-size: 8px; }
   .chart-stage { min-height: max(560px, calc(100dvh - 205px)); border-radius: 10px; }
   .chart-grid { min-height: 560px; }
   .statusbar { min-height: 42px; align-items: flex-start; padding: 9px 2px; }

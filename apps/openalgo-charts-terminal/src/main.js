@@ -511,16 +511,6 @@ function bindControls() {
     addWatchlistSymbol(symbol);
   });
 
-  document.querySelectorAll('[data-layout]').forEach((button) => {
-    button.addEventListener('click', () => {
-      if (!grid) return;
-      grid.setPreset(button.dataset.layout);
-      document.querySelectorAll('[data-layout]').forEach((node) => {
-        node.classList.toggle('is-active', node === button);
-      });
-    });
-  });
-
   $('export-button').addEventListener('click', () => {
     if (!grid) return;
     downloadJson('openalgo-workspace.json', grid.getWorkspace());

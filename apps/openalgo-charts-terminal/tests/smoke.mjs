@@ -14,6 +14,7 @@ assert.ok(html.includes('lang="id"'), 'Interface language must be Indonesian');
 assert.ok(html.includes('/manifest.webmanifest'), 'PWA manifest must be linked');
 assert.ok(!html.includes('data-layout'), 'The page shell must not duplicate the engine layout controls');
 assert.ok(css.includes('orientation: landscape'), 'Landscape layouts must be explicitly supported');
+assert.ok(css.includes('@media (max-width: 360px)'), 'Narrow phone headers must have a compact layout');
 assert.ok(app.includes("import('openalgo-charts/widget')"), 'The official OpenAlgo widget tier must be lazy-loaded');
 assert.ok(app.includes("import('openalgo-charts/workspace')"), 'Workspace import/export validation must be lazy-loaded');
 assert.ok(app.includes('getBars(request)'), 'Real historical feed adapter must exist');

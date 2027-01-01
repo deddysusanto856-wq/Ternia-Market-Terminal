@@ -59,7 +59,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   background: color-mix(in srgb, var(--panel-solid) 84%, transparent);
   backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); z-index: 10;
 }
-.brand-lockup, .top-actions, .brand-copy, .connection-pill, .workspace-actions, .chart-title,
+.brand-lockup, .top-actions, .brand-copy, .connection-pill, .chart-title,
 .status-left, .status-right, .data-source-mark { display: flex; align-items: center; }
 .brand-lockup { gap: 11px; min-width: 0; }
 .brand-mark {
@@ -241,7 +241,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   .top-actions { gap: 0; }
   .connection-pill { max-width: 112px; overflow: hidden; }
   .chart-toolbar { align-items: flex-start; flex-direction: column; padding: 12px 2px 10px; gap: 10px; }
-  .workspace-actions { width: 100%; justify-content: flex-start; }
   .chart-stage { min-height: 620px; }
 }
 @media (prefers-reduced-motion: reduce) {

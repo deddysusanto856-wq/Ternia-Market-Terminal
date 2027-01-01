@@ -604,7 +604,7 @@ async function startTerminal() {
     }
     if (cells[0]) grid.setActive(cells[0].id, { focus: false });
     $('chart-error').hidden = true;
-    setConnection('connecting', 'Chart siap • menunggu koneksi Binance');
+    if ($('connection-pill').dataset.state === 'connecting') {\n      setConnection('connecting', 'Chart siap • menunggu koneksi Binance');\n    }
   } catch (error) {
     $('chart-error').hidden = false;
     $('chart-error').textContent = `Terminal gagal diinisialisasi: ${error.message}`;

@@ -1,0 +1,21 @@
+{
+  "name": "openalgo-charts-terminal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "npm run test && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "openalgo-charts": "2.7.5"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
+  }
+}

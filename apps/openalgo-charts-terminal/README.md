@@ -9,7 +9,7 @@ Aplikasi charting mandiri berbahasa Indonesia yang menggunakan engine resmi [Ope
 - Chart grid dengan layout 1–16 panel dari engine widget.
 - Data candle historis dari Binance Spot REST publik dan update candle melalui WebSocket publik.
 - Workspace chart tersimpan lokal melalui IndexedDB; ekspor/impor memakai parser workspace resmi.
-- Tema gelap/terang, layout responsif, mode sentuh, dan PWA installable.
+- Tema gelap/terang, layout responsif, mode sentuh, dan PWA installable. Pada perangkat sentuh, panel Data dock yang dapat berubah menjadi modal dinonaktifkan agar tidak menutupi chart; popup Objects dan drawing tools tetap tersedia.
 - Tanpa API key, tanpa database eksternal, tanpa pengiriman order sungguhan.
 
 ## Menjalankan

@@ -38,7 +38,15 @@ let toastTimer = 0;
 let quoteTimer = 0;
 let clockTimer = 0;
 
-function storageGet(key) {\n  try { return localStorage.getItem(key); } catch { return null; }\n}\n\nfunction storageSet(key, value) {\n  try { localStorage.setItem(key, value); return true; } catch { return false; }\n}\n\nfunction readWatchlist() {
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); return true; } catch { return false; }
+}
+
+function readWatchlist() {
   try {
     const stored = JSON.parse(localStorage.getItem('oac-watchlist') || 'null');
     if (Array.isArray(stored)) {
@@ -604,7 +612,9 @@ async function startTerminal() {
     }
     if (cells[0]) grid.setActive(cells[0].id, { focus: false });
     $('chart-error').hidden = true;
-    if ($('connection-pill').dataset.state === 'connecting') {\n      setConnection('connecting', 'Chart siap • menunggu koneksi Binance');\n    }
+    if ($('connection-pill').dataset.state === 'connecting') {
+      setConnection('connecting', 'Chart siap • menunggu koneksi Binance');
+    }
   } catch (error) {
     $('chart-error').hidden = false;
     $('chart-error').textContent = `Terminal gagal diinisialisasi: ${error.message}`;

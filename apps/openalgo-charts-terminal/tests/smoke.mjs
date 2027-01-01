@@ -11,6 +11,7 @@ assert.equal(pkg.dependencies['openalgo-charts'], '2.7.5');
 assert.ok(pkg.scripts.build, 'Build script must exist');
 assert.ok(html.includes('lang="id"'), 'Interface language must be Indonesian');
 assert.ok(html.includes('/manifest.webmanifest'), 'PWA manifest must be linked');
+assert.ok(!html.includes('data-layout'), 'The page shell must not duplicate the engine layout controls');
 assert.ok(app.includes("from 'openalgo-charts/widget'"), 'The official OpenAlgo widget tier must be used');
 assert.ok(app.includes("from 'openalgo-charts/workspace'"), 'Workspace import/export validation must be wired');
 assert.ok(app.includes('getBars(request)'), 'Real historical feed adapter must exist');

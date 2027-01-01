@@ -246,3 +246,20 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1100px) {
+  .topbar { height: 50px; flex-basis: 50px; padding-inline: 12px; }
+  .ticker-strip { min-height: 38px; flex-basis: 38px; }
+  .watchlist-panel { width: 190px; flex-basis: 190px; padding: 11px 10px; }
+  .chart-toolbar { min-height: 48px; }
+  .chart-stage { min-height: 240px; }
+  .chart-grid { min-height: 240px; }
+  .statusbar { min-height: 27px; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 720px) {
+  .topbar { position: sticky; top: 0; }
+  .watchlist-panel { top: 88px; width: min(280px, 84vw); }
+  .workspace { min-height: calc(100dvh - 88px); }
+  .chart-area { min-height: calc(100dvh - 88px); }
+  .chart-stage { min-height: 340px; }
+  .chart-grid { min-height: 340px; }
+}

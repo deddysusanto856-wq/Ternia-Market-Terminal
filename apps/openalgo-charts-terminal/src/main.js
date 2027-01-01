@@ -27,7 +27,7 @@ const POPULAR = [
 
 const DEFAULT_WATCHLIST = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT'];
 const DEFAULT_CELLS = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT'];
-const DEFAULT_THEME = localStorage.getItem('oac-theme') === 'light' ? 'light' : 'dark';
+const DEFAULT_THEME = storageGet('oac-theme') === 'light' ? 'light' : 'dark';
 const $ = (id) => document.getElementById(id);
 
 let grid = null;
@@ -38,7 +38,7 @@ let toastTimer = 0;
 let quoteTimer = 0;
 let clockTimer = 0;
 
-function readWatchlist() {
+function storageGet(key) {\n  try { return localStorage.getItem(key); } catch { return null; }\n}\n\nfunction storageSet(key, value) {\n  try { localStorage.setItem(key, value); return true; } catch { return false; }\n}\n\nfunction readWatchlist() {
   try {
     const stored = JSON.parse(localStorage.getItem('oac-watchlist') || 'null');
     if (Array.isArray(stored)) {
@@ -51,7 +51,7 @@ function readWatchlist() {
 }
 
 function persistWatchlist() {
-  localStorage.setItem('oac-watchlist', JSON.stringify(watchlist));
+  storageSet('oac-watchlist', JSON.stringify(watchlist));
   $('watchlist-count').textContent = String(watchlist.length).padStart(2, '0');
 }
 
@@ -160,7 +160,7 @@ class BinanceSpotFeed {
     const countBack = Math.max(1, Math.min(Number(request.countBack) || 500, 1000));
     const bars = await this.getBars({
       ...request,
-      to: Number.isFinite(request.before) ? request.before : request.to,
+      to: Number.isFinite(request.before) ? Math.max(0, request.before - 1) : request.to,
       countBack,
     });
     return {
@@ -336,7 +336,7 @@ function translate(key, fallback) {
 function applyTheme(nextTheme) {
   theme = nextTheme === 'light' ? 'light' : 'dark';
   document.documentElement.dataset.theme = theme;
-  localStorage.setItem('oac-theme', theme);
+  storageSet('oac-theme', theme);
   $('theme-glyph').textContent = theme === 'dark' ? '☼' : '☾';
   if (grid) {
     for (const cell of grid.cells()) cell.widget.setTheme(theme);

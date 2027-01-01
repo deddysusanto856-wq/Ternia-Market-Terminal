@@ -1,4 +1,3 @@
-import 'openalgo-charts/indicators';
 import { createChartGrid } from 'openalgo-charts/widget';
 import { parseWorkspacePayload } from 'openalgo-charts/workspace';
 import './styles.css';
@@ -595,12 +594,14 @@ async function startTerminal() {
       translate,
     });
 
+    const indicatorsReady = import('openalgo-charts/indicators');
     await grid.ready;
     const cells = grid.cells();
     for (let index = 0; index < Math.min(cells.length, DEFAULT_CELLS.length); index += 1) {
       cells[index].widget.setSymbol(DEFAULT_CELLS[index], 'BINANCE');
     }
     if (cells[0]) grid.setActive(cells[0].id, { focus: false });
+    await indicatorsReady;
     $('chart-error').hidden = true;
     if ($('connection-pill').dataset.state === 'connecting') {
       setConnection('connecting', 'Chart siap • menunggu koneksi Binance');

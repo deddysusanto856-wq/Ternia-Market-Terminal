@@ -25,6 +25,8 @@ const POPULAR = [
 const DEFAULT_WATCHLIST = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT'];
 const DEFAULT_CELLS = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT'];
 const DEFAULT_THEME = storageGet('oac-theme') === 'light' ? 'light' : 'dark';
+const isTouchOrCompactViewport = () =>
+  window.innerWidth <= 1024 || (window.matchMedia?.('(pointer: coarse)').matches ?? false);
 const $ = (id) => document.getElementById(id);
 
 let grid = null;
@@ -595,7 +597,8 @@ async function startTerminal() {
       persist: 'openalgo-charts-terminal-v1',
       toolbar: true,
       bottombar: true,
-      mobile: 'auto',
+      mobile: isTouchOrCompactViewport() ? 'always' : 'auto',
+      panels: !isTouchOrCompactViewport(),
       theme,
       locale: 'id-ID',
       navigation: { defaultVisibleBars: 100, mousePan: 'both' },

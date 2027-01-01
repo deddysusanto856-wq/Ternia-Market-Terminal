@@ -263,3 +263,20 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   .chart-stage { min-height: 340px; }
   .chart-grid { min-height: 340px; }
 }
+
+@media (max-width: 360px) {
+  .topbar { padding-inline: 8px; }
+  .brand-lockup { gap: 7px; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 8px; }
+  .brand-mark svg { width: 20px; height: 20px; }
+  .brand-copy strong { font-size: 9px; }
+  .brand-copy span { display: none; }
+  .top-actions { gap: 2px; }
+  .connection-pill {
+    width: 25px; min-width: 25px; max-width: 25px; justify-content: center;
+    padding-inline: 0;
+  }
+  #connection-label { display: none; }
+  .icon-button { width: 30px; height: 30px; flex: 0 0 30px; font-size: 18px; }
+  .install-button { min-height: 30px; padding: 0 8px; font-size: 9px; }
+}

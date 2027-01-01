@@ -1,5 +1,3 @@
-import { createChartGrid } from 'openalgo-charts/widget';
-import { parseWorkspacePayload } from 'openalgo-charts/workspace';
 import './styles.css';
 
 const API_HOSTS = [
@@ -30,6 +28,8 @@ const DEFAULT_THEME = storageGet('oac-theme') === 'light' ? 'light' : 'dark';
 const $ = (id) => document.getElementById(id);
 
 let grid = null;
+let createChartGrid = null;
+let parseWorkspacePayload = null;
 let installPrompt = null;
 let theme = DEFAULT_THEME;
 let watchlist = readWatchlist();
@@ -575,8 +575,16 @@ async function startTerminal() {
   updateClock();
   clockTimer = window.setInterval(updateClock, 1000);
 
+  refreshQuotes();
   const feed = new BinanceSpotFeed(setConnection);
   try {
+    const [widgetModule, workspaceModule] = await Promise.all([
+      import('openalgo-charts/widget'),
+      import('openalgo-charts/workspace'),
+    ]);
+    createChartGrid = widgetModule.createChartGrid;
+    parseWorkspacePayload = workspaceModule.parseWorkspacePayload;
+    $('chart-loader').textContent = 'Memuat grafik dan koneksi data…';
     grid = createChartGrid('#chart-grid', {
       feed,
       symbol: 'BTCUSDT',
@@ -602,18 +610,19 @@ async function startTerminal() {
     }
     if (cells[0]) grid.setActive(cells[0].id, { focus: false });
     await indicatorsReady;
+    $('chart-loader').hidden = true;
     $('chart-error').hidden = true;
     if ($('connection-pill').dataset.state === 'connecting') {
       setConnection('connecting', 'Chart siap • menunggu koneksi Binance');
     }
   } catch (error) {
+    $('chart-loader').hidden = true;
     $('chart-error').hidden = false;
     $('chart-error').textContent = `Terminal gagal diinisialisasi: ${error.message}`;
     setConnection('offline', 'Inisialisasi chart gagal');
     console.error('OpenAlgo Charts initialization failed:', error);
   }
 
-  refreshQuotes();
   quoteTimer = window.setInterval(refreshQuotes, 60000);
 }
 

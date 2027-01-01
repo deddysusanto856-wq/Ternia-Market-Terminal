@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const app = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
 const manifest = JSON.parse(await readFile(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
 const sw = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8');
 
@@ -12,6 +13,7 @@ assert.ok(pkg.scripts.build, 'Build script must exist');
 assert.ok(html.includes('lang="id"'), 'Interface language must be Indonesian');
 assert.ok(html.includes('/manifest.webmanifest'), 'PWA manifest must be linked');
 assert.ok(!html.includes('data-layout'), 'The page shell must not duplicate the engine layout controls');
+assert.ok(css.includes('orientation: landscape'), 'Landscape layouts must be explicitly supported');
 assert.ok(app.includes("import('openalgo-charts/widget')"), 'The official OpenAlgo widget tier must be lazy-loaded');
 assert.ok(app.includes("import('openalgo-charts/workspace')"), 'Workspace import/export validation must be lazy-loaded');
 assert.ok(app.includes('getBars(request)'), 'Real historical feed adapter must exist');

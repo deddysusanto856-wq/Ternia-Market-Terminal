@@ -26,5 +26,10 @@ assert.ok(!app.includes('generateBars('), 'Synthetic sample candles must not be 
 assert.equal(manifest.display, 'standalone', 'PWA must be installable');
 assert.ok(sw.includes('APP_SHELL'), 'Offline app shell must be configured');
 
+assert.ok(app.includes('panels: !isTouchOrCompactViewport()'), 'Touch and compact screens must not restore modal data docks');
+assert.ok(app.includes("mobile: isTouchOrCompactViewport() ? 'always' : 'auto'"), 'Touch devices must receive touch-first chart controls');
+assert.ok(css.includes('(pointer: coarse) and (max-width: 1100px)'), 'Android desktop-site mode must use the phone layout');
+assert.ok(css.includes('watchlist-panel.is-open'), 'The touch watchlist must remain available as a drawer');
+
 console.log('OpenAlgo Charts Terminal smoke checks: PASS');
 console.log('Verified: engine dependency, Indonesian shell, REST + WebSocket feed, no synthetic candles, PWA, workspace adapter.');

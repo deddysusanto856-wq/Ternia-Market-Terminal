@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080d16" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Terminal charting profesional berbasis OpenAlgo Charts dengan data pasar Binance Spot publik." />
+    <meta name="application-name" content="OpenAlgo Charts Terminal" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://data-api.binance.vision" crossorigin />
+    <link rel="preconnect" href="https://api.binance.com" crossorigin />
+    <title>OpenAlgo Charts Terminal</title>
+  </head>
+  <body>
+    <div id="terminal-shell" class="terminal-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="img"><path d="M5 23.5 12 16l4.5 4.5L27 9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 9h8v8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="brand-copy">
+            <strong>OPENALGO</strong>
+            <span>CHARTS TERMINAL</span>
+          </div>
+          <span class="build-tag">2.7 ENGINE</span>
+        </div>
+
+        <div class="top-actions">
+          <span class="connection-pill" id="connection-pill" data-state="connecting">
+            <i class="status-orb"></i><span id="connection-label">MENGHUBUNGKAN</span>
+          </span>
+          <button class="icon-button" id="sidebar-toggle" type="button" aria-label="Tampilkan watchlist" title="Watchlist"><span>☷</span></button>
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Ganti tema" title="Tema terang/gelap"><span id="theme-glyph">☼</span></button>
+          <button class="icon-button" id="export-button" type="button" title="Ekspor workspace" aria-label="Ekspor workspace"><span>⇧</span></button>
+          <button class="icon-button" id="import-button" type="button" title="Impor workspace" aria-label="Impor workspace"><span>⇩</span></button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden />
+          <button class="icon-button" id="fullscreen-button" type="button" title="Layar penuh" aria-label="Layar penuh"><span>⛶</span></button>
+          <button class="install-button" id="install-button" type="button" hidden>Pasang aplikasi</button>
+        </div>
+      </header>
+
+      <div class="ticker-strip" id="ticker-strip" aria-label="Ringkasan pasar">
+        <div class="ticker-loading">Mengambil data ticker Binance…</div>
+      </div>
+
+      <div class="workspace">
+        <aside class="watchlist-panel" id="watchlist-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">MARKET DESK</span><h2>Watchlist</h2></div>
+            <span class="panel-count" id="watchlist-count">05</span>
+          </div>
+          <form class="symbol-form" id="symbol-form">
+            <label class="sr-only" for="symbol-input">Cari simbol Binance</label>
+            <input id="symbol-input" type="search" placeholder="Cari pair, contoh BTCUSDT" autocomplete="off" spellcheck="false" />
+            <button type="submit" aria-label="Tambah simbol">+</button>
+          </form>
+          <div class="watchlist-caption"><span>INSTRUMEN</span><span>HARGA / 24J</span></div>
+          <div class="watchlist-items" id="watchlist-items"></div>
+          <div class="sidebar-bottom">
+            <div class="data-source-mark"><span class="source-dot"></span><div><strong>BINANCE SPOT</strong><small>REST + WebSocket publik</small></div></div>
+            <p>Data pasar langsung dari endpoint publik. Tidak memerlukan API key.</p>
+          </div>
+        </aside>
+
+        <main class="chart-area">
+          <div class="chart-toolbar">
+            <div class="chart-title">
+              <span class="eyebrow">TRADING WORKSPACE</span>
+              <h1>Market Charts <span class="live-label"><i></i> LIVE FEED</span></h1>
+            </div>
+            <div class="workspace-actions">
+              <button class="layout-chip" data-layout="1x1" type="button">1 Grafik</button>
+              <button class="layout-chip is-active" data-layout="2x2" type="button">2 × 2</button>
+              <button class="layout-chip" data-layout="3x2" type="button">3 × 2</button>
+              <span class="toolbar-divider"></span>
+              <span class="engine-label">ENGINE <b>OPENALGO</b></span>
+            </div>
+          </div>
+
+          <section class="chart-stage" aria-label="Area chart trading">
+            <div id="chart-grid" class="chart-grid" aria-label="Multi-chart workspace"></div>
+            <div id="chart-error" class="chart-error" role="status" hidden></div>
+          </section>
+
+          <footer class="statusbar">
+            <div class="status-left"><span class="source-pulse"></span><span id="feed-detail">Menyiapkan koneksi data</span></div>
+            <div class="status-right"><span>CHART ENGINE <b>2.7.5</b></span><span>MARKET DATA <b>BINANCE SPOT</b></span><span>WAKTU <b id="clock">--:--:-- WITA</b></span></div>
+          </footer>
+        </main>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

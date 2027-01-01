@@ -48,7 +48,7 @@ function storageSet(key, value) {
 
 function readWatchlist() {
   try {
-    const stored = JSON.parse(localStorage.getItem('oac-watchlist') || 'null');
+    const stored = JSON.parse(storageGet('oac-watchlist') || 'null');
     if (Array.isArray(stored)) {
       const valid = stored.map((item) => String(item).toUpperCase().replace(/[^A-Z0-9]/g, ''))
         .filter((item) => item.length >= 5 && item.length <= 20);
